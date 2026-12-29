@@ -90,17 +90,16 @@ setTimeout(() => process.exit(134), 300);
 		t.Fatal(err)
 	}
 	fake := helper
+	nodePath := exec.Command("node").Path
 	if runtime.GOOS == "windows" {
 		fake = filepath.Join(work, "fake-node.cmd")
-		bat := "@echo off\r\n\"" + exec.Command("node").Path + "\" \"" + helper + "\"\r\n"
+		bat := "@echo off\r\n\"" + nodePath + "\" \"" + helper + "\"\r\n"
 		if err := os.WriteFile(fake, []byte(bat), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	} else {
-		// 非 Windows 上 fake 会被直接 fork/exec：裸 .cjs 没有 shebang 且不可执行，
-		// 必须用带 shebang 的可执行 shell 包装器转交 node（与上一个 harvest 测试同口径）。
 		fake = filepath.Join(work, "fake-node.sh")
-		sh := "#!/bin/sh\nexec \"" + exec.Command("node").Path + "\" \"" + helper + "\"\n"
+		sh := "#!/bin/sh\nexec \"" + nodePath + "\" \"" + helper + "\"\n"
 		if err := os.WriteFile(fake, []byte(sh), 0o755); err != nil {
 			t.Fatal(err)
 		}
